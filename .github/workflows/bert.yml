@@ -1,0 +1,35 @@
+name: Bert's shift
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: bert
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - run: python bert.py
+        env:
+          BERT_SESSION_MINUTES: "330"
+          BERT_GIT_SYNC: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          MASTODON_BASE: ${{ secrets.MASTODON_BASE }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          KOFI_URL: ${{ vars.KOFI_URL }}
+          SHOW_REVENUE: ${{ vars.SHOW_REVENUE }}
+          BERT_PAUSED: ${{ vars.BERT_PAUSED }}
+          BERT_UTC_OFFSET: ${{ vars.BERT_UTC_OFFSET }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
